@@ -1367,8 +1367,8 @@ app.get('/.well-known/oauth-authorization-server', (c) => {
         agent_auth: {
             identity_types_supported: ['wallet'],
             register_uri: 'https://x402.org',
-            claim_uri: 'https://zlurp.ai/discovery/resources',
-            revocation_uri: 'https://zlurp.ai/auth.md',
+            claim_uri: 'https://zlurp.ai/auth/claim',
+            revocation_uri: 'https://zlurp.ai/auth/revoke',
         },
     });
 });
@@ -1380,6 +1380,20 @@ app.get('/api/v1', (c) => {
     c.header('WWW-Authenticate', 'Bearer resource_metadata="https://zlurp.ai/.well-known/oauth-protected-resource"');
     return c.json({ error: 'UNAUTHORIZED', message: 'See WWW-Authenticate header for auth requirements', retryable: false }, 401);
 });
+app.get('/auth/claim', (c) => {
+    return c.json({
+        claim_type: 'x402_wallet',
+        instructions: 'No claim needed. Pay per request via x402 on Base. See https://zlurp.ai/auth.md',
+        payment_network: 'eip155:8453',
+        payment_asset: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
+    });
+});
+app.get('/auth/revoke', (c) => {
+    return c.json({
+        revocation_type: 'x402_wallet',
+        instructions: 'No revocation needed. x402 payments are per-request. Stop sending payments to stop access.',
+    });
+});
 app.get('/agent/auth', (c) => {
     c.header('WWW-Authenticate', 'Bearer resource_metadata="https://zlurp.ai/.well-known/oauth-protected-resource"');
     return c.json({ error: 'UNAUTHORIZED', message: 'zlurp uses x402 micropayments, not OAuth. See https://zlurp.ai/auth.md', retryable: false }, 401);
@@ -1387,7 +1401,7 @@ app.get('/agent/auth', (c) => {
 app.get('/.well-known/oauth-protected-resource', (c) => {
     return c.json({
         resource: 'https://zlurp.ai',
-        authorization_servers: [],
+        authorization_servers: ['https://zlurp.ai'],
         scopes_supported: [],
         bearer_methods_supported: ['x402'],
         resource_documentation: 'https://zlurp.ai/auth.md',
