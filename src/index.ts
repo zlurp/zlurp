@@ -1440,6 +1440,27 @@ app.get('/discovery/resources', (c) => {
   })
 })
 
+app.get('/auth.md', async (c) => {
+  const { readFile } = await import('fs/promises')
+  const text = await readFile('./public/auth.md', 'utf-8')
+  c.header('Content-Type', 'text/markdown; charset=utf-8')
+  c.header('Vary', 'Accept')
+  return c.body(text)
+})
+
+app.get('/.well-known/oauth-protected-resource', (c) => {
+  return c.json({
+    resource: 'https://zlurp.ai',
+    authorization_servers: [],
+    scopes_supported: [],
+    bearer_methods_supported: ['x402'],
+    resource_documentation: 'https://zlurp.ai/auth.md',
+    x402_supported: true,
+    x402_network: 'eip155:8453',
+    x402_asset: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
+  })
+})
+
 app.get('/status', (c) => {
   return c.json({
     status: 'operational',
