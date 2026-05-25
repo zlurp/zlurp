@@ -1476,6 +1476,18 @@ app.get('/api/v1', (c) => {
   return c.json({ error: 'UNAUTHORIZED', message: 'See WWW-Authenticate header for auth requirements', retryable: false }, 401)
 })
 
+app.options('/auth/claim', (c) => {
+  c.header('Allow', 'GET, OPTIONS')
+  c.header('Access-Control-Allow-Methods', 'GET, OPTIONS')
+  return c.body(null, 204)
+})
+
+app.options('/auth/revoke', (c) => {
+  c.header('Allow', 'GET, OPTIONS')
+  c.header('Access-Control-Allow-Methods', 'GET, OPTIONS')
+  return c.body(null, 204)
+})
+
 app.get('/auth/claim', (c) => {
   return c.json({
     claim_type: 'x402_wallet',
