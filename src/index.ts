@@ -1448,6 +1448,39 @@ app.get('/auth.md', async (c) => {
   return c.body(text)
 })
 
+app.get('/.well-known/oauth-authorization-server', (c) => {
+  return c.json({
+    issuer: 'https://zlurp.ai',
+    authorization_endpoint: 'https://x402.org',
+    token_endpoint: null,
+    response_types_supported: ['x402'],
+    grant_types_supported: ['x402_micropayment'],
+    token_endpoint_auth_methods_supported: [],
+    scopes_supported: ['scrape', 'probe'],
+    agent_auth: {
+      identity_types_supported: ['wallet'],
+      register_uri: 'https://x402.org',
+      claim_uri: 'https://zlurp.ai/discovery/resources',
+      revocation_uri: 'https://zlurp.ai/auth.md',
+    },
+  })
+})
+
+app.get('/api', (c) => {
+  c.header('WWW-Authenticate', 'Bearer resource_metadata="https://zlurp.ai/.well-known/oauth-protected-resource"')
+  return c.json({ error: 'UNAUTHORIZED', message: 'See WWW-Authenticate header for auth requirements', retryable: false }, 401)
+})
+
+app.get('/api/v1', (c) => {
+  c.header('WWW-Authenticate', 'Bearer resource_metadata="https://zlurp.ai/.well-known/oauth-protected-resource"')
+  return c.json({ error: 'UNAUTHORIZED', message: 'See WWW-Authenticate header for auth requirements', retryable: false }, 401)
+})
+
+app.get('/agent/auth', (c) => {
+  c.header('WWW-Authenticate', 'Bearer resource_metadata="https://zlurp.ai/.well-known/oauth-protected-resource"')
+  return c.json({ error: 'UNAUTHORIZED', message: 'zlurp uses x402 micropayments, not OAuth. See https://zlurp.ai/auth.md', retryable: false }, 401)
+})
+
 app.get('/.well-known/oauth-protected-resource', (c) => {
   return c.json({
     resource: 'https://zlurp.ai',
