@@ -1070,6 +1070,88 @@ app.get('/.well-known/mcp/server-card.json', (c) => {
         },
     });
 });
+app.get('/about.md', (c) => {
+    c.header('Content-Type', 'text/markdown; charset=utf-8');
+    return c.body(`# About zlurp
+
+zlurp is a web scraping API built natively for AI agents. Convert any public URL to clean markdown via x402 micropayments on Base.
+
+## What we do
+
+zlurp takes a URL and returns clean, structured markdown. No accounts, no API keys, no subscriptions. Any agent with a funded Base wallet can call the API immediately.
+
+## Pricing
+
+- Static scraping: $0.005 USDC per URL
+- JS rendering: $0.015 USDC per URL
+- Payment: USDC on Base mainnet via x402 protocol
+
+## Technology
+
+zlurp uses Mozilla Readability for article extraction, Cheerio for full-page scraping, and Turndown for HTML-to-markdown conversion. Results are cached in Redis for one hour.
+
+## Contact
+
+Email: hello@zlurp.ai
+GitHub: https://github.com/zlurp/zlurp
+MCP Server: https://smithery.ai/servers/zlurp/zlurp
+`);
+});
+app.get('/compare.md', (c) => {
+    c.header('Content-Type', 'text/markdown; charset=utf-8');
+    return c.body(`# zlurp vs Competitors
+
+## zlurp vs Firecrawl
+
+| Feature | zlurp | Firecrawl |
+|---------|-------|-----------|
+| No account required | ✓ | ✗ |
+| No API key needed | ✓ | ✗ |
+| x402 micropayments | ✓ | Partial |
+| Price per scrape | $0.005 | $0.01 |
+| Markdown output | ✓ | ✓ |
+| JS rendering | ✓ | ✓ |
+| robots.txt compliance | ✓ | ✗ |
+| MCP server | ✓ | ✗ |
+| llms.txt | ✓ | ✗ |
+| Agent can start at 3am | ✓ | ✗ |
+
+## zlurp vs Diffbot
+
+| Feature | zlurp | Diffbot |
+|---------|-------|---------|
+| No account required | ✓ | ✗ |
+| x402 micropayments | ✓ | ✗ |
+| Markdown output | ✓ | ✗ |
+| Price per scrape | $0.005 | $0.10+ |
+
+## Why zlurp wins for AI agents
+
+zlurp is the only web scraping API built natively for autonomous AI agents. No human setup required.
+`);
+});
+app.get('/contact.md', (c) => {
+    c.header('Content-Type', 'text/markdown; charset=utf-8');
+    return c.body(`# Contact zlurp
+
+## Email
+
+hello@zlurp.ai
+
+## GitHub
+
+https://github.com/zlurp/zlurp
+
+## MCP Server
+
+https://smithery.ai/servers/zlurp/zlurp
+
+## Support
+
+For API integration help, please include your request URL and error response.
+For MCP issues, open a GitHub issue.
+`);
+});
 app.notFound((c) => {
     return c.json({
         error: 'NOT_FOUND',
@@ -1365,10 +1447,14 @@ app.get('/.well-known/oauth-authorization-server', (c) => {
         token_endpoint_auth_methods_supported: [],
         scopes_supported: ['scrape', 'probe'],
         agent_auth: {
-            identity_types_supported: ['wallet'],
+            identity_types_supported: ['anonymous'],
+            anonymous: {
+                credential_types_supported: ['x402_micropayment'],
+            },
             register_uri: 'https://x402.org',
             claim_uri: 'https://zlurp.ai/auth/claim',
             revocation_uri: 'https://zlurp.ai/auth/revoke',
+            skill: 'https://zlurp.ai/auth.md',
         },
     });
 });
