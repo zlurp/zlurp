@@ -870,6 +870,14 @@ app.get('/.well-known/ai-plugin.json', (c) => {
 // Sunset header will be added 6 months before any version is deprecated.
 // Subscribe to https://github.com/zlurp/zlurp/releases for notices.
 
+// ── Deprecation headers middleware ───────────────────────────────
+app.use('/v1/*', async (c, next) => {
+  await next()
+  c.header('Deprecation', 'false')
+  c.header('Sunset', 'none')
+  c.header('Link', '<https://zlurp.ai/openapi.json>; rel="deprecation"')
+})
+
 // ── v1 API aliases ───────────────────────────────────────────────
 app.get('/v1/health', (c) => c.redirect('/health'))
 app.get('/v1/probe', (c) => c.redirect('/probe?' + new URLSearchParams(Object.fromEntries(new URL(c.req.url).searchParams)).toString()))
@@ -1547,9 +1555,6 @@ app.get('/.well-known/oauth-authorization-server', (c) => {
       anonymous: {
         credential_types_supported: ['x402_micropayment'],
       },
-      register_uri: 'https://x402.org',
-      claim_uri: 'https://zlurp.ai/auth/claim',
-      revocation_uri: 'https://zlurp.ai/auth/revoke',
       skill: 'https://zlurp.ai/auth.md',
     },
   })
